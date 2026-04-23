@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Four Life Positions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #08080e;
+      --surface:  #0f0f18;
+      --border:   #1e1e2a;
+      --border2:  #2a2a38;
+      --gold:     #c9a84c;
+      --gold-dim: rgba(201,168,76,0.12);
+      --gold-xs:  rgba(201,168,76,0.06);
+      --text:     #f0ece4;
+      --muted:    #9a9690;
+      --dim:      #5a5650;
+      --very-dim: #3a3634;
+      --c1: #7c9cbf;
+      --c2: #9b7c9b;
+      --c3: #bf9c7c;
+      --c4: #7cbf9c;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Cormorant Garamond', serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 20px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Grain overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Subtle ambient glow */
+    body::after {
+      content: '';
+      position: fixed;
+      top: -20%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 600px;
+      height: 400px;
+      background: radial-gradient(ellipse, rgba(201,168,76,0.03) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrap {
+      max-width: 660px;
+      width: 100%;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── SCREENS ── */
+    .screen { display: none; animation: fadeUp 0.4s ease forwards; }
+    .screen.active { display: block; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── BADGE ── */
+    .badge {
+      display: inline-block;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1px solid rgba(201,168,76,0.3);
+      padding: 5px 14px;
+      margin-bottom: 32px;
+    }
+
+    /* ── DIVIDER ── */
+    .divider {
+      width: 48px;
+      height: 1px;
+      background: rgba(201,168,76,0.25);
+      margin: 36px 0;
+    }
+
+    /* ── INTRO ── */
+    .intro-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(32px, 6vw, 54px);
+      font-weight: 400;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 24px;
+    }
+
+    .intro-sub {
+      font-size: clamp(15px, 2vw, 17px);
+      line-height: 1.85;
+      color: var(--muted);
+      margin-bottom: 20px;
+      max-width: 520px;
+      font-weight: 300;
+    }
+
+    .intro-note {
+      font-size: 13px;
+      color: var(--dim);
+      letter-spacing: 0.04em;
+      margin-bottom: 40px;
+      font-style: italic;
+    }
+
+    .btn-primary {
+      background: transparent;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 14px 40px;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      cursor: pointer;
+      font-family: 'Cormorant Garamond', serif;
+      transition: background 0.2s, color 0.2s;
+    }
+    .btn-primary:hover {
+      background: var(--gold-dim);
+    }
+
+    /* ── PROGRESS ── */
+    .progress-wrap { margin-bottom: 36px; }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--very-dim);
+      margin-bottom: 10px;
+    }
+    .progress-track {
+      height: 1px;
+      background: var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--gold);
+      transition: width 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+      width: 0%;
+    }
+
+    /* ── QUESTION ── */
+    .q-num {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 18px;
+    }
+
+    .q-text {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(18px, 3vw, 24px);
+      font-weight: 400;
+      line-height: 1.5;
+      color: var(--text);
+      margin-bottom: 36px;
+    }
+
+    /* ── ANSWERS ── */
+    .answers { display: flex; flex-direction: column; gap: 10px; margin-bottom: 32px; }
+
+    .answer-btn {
+      width: 100%;
+      text-align: left;
+      padding: 16px 20px;
+      border: 1px solid var(--border);
+      background: transparent;
+      cursor: pointer;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--very-dim);
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      transition: border-color 0.18s, background 0.18s, color 0.18s;
+    }
+
+    .answer-btn:hover {
+      border-color: var(--border2);
+      color: var(--muted);
+    }
+
+    .answer-btn.selected {
+      border-color: var(--gold);
+      background: var(--gold-xs);
+      color: var(--text);
+    }
+
+    .answer-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--border2);
+      flex-shrink: 0;
+      margin-top: 8px;
+      transition: background 0.18s;
+    }
+
+    .answer-btn.selected .answer-dot { background: var(--gold); }
+
+    /* ── NAV BUTTON ── */
+    .btn-next {
+      background: transparent;
+      border: 1px solid var(--border2);
+      color: var(--very-dim);
+      padding: 13px 36px;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      cursor: default;
+      font-family: 'Cormorant Garamond', serif;
+      transition: all 0.2s;
+    }
+    .btn-next.ready {
+      border-color: var(--gold);
+      color: var(--gold);
+      cursor: pointer;
+    }
+    .btn-next.ready:hover {
+      background: var(--gold);
+      color: var(--bg);
+    }
+
+    /* ── RESULT ── */
+    .result-badge {
+      display: inline-block;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border: 1px solid;
+      margin-bottom: 24px;
+    }
+
+    .result-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(24px, 5vw, 42px);
+      font-weight: 400;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .result-tagline {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-bottom: 32px;
+    }
+
+    .result-summary {
+      font-size: clamp(15px, 2vw, 17px);
+      line-height: 1.9;
+      color: var(--muted);
+      margin-bottom: 32px;
+      font-weight: 300;
+    }
+
+    .path-box {
+      border: 1px solid var(--border);
+      padding: 22px 26px;
+      margin-bottom: 36px;
+    }
+
+    .path-label {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+
+    .path-text {
+      font-size: 15px;
+      line-height: 1.75;
+      color: var(--dim);
+      font-style: italic;
+    }
+
+    /* ── SCORE GRID ── */
+    .score-section-label {
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--very-dim);
+      margin-bottom: 16px;
+    }
+
+    .score-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 36px;
+    }
+
+    @media (max-width: 480px) {
+      .score-grid { grid-template-columns: 1fr; }
+    }
+
+    .score-item {
+      padding: 16px 18px;
+      border: 1px solid var(--border);
+    }
+    .score-item.dominant { border-color: var(--item-color); background: rgba(255,255,255,0.02); }
+
+    .score-item-label {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--very-dim);
+      margin-bottom: 10px;
+    }
+    .score-item.dominant .score-item-label { color: var(--item-color); }
+
+    .score-track {
+      height: 2px;
+      background: var(--border);
+      margin-bottom: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .score-bar {
+      height: 100%;
+      width: 0%;
+      transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .score-count {
+      font-size: 11px;
+      color: var(--very-dim);
+    }
+    .score-item.dominant .score-count { color: var(--item-color); }
+
+    /* ── CITATION ── */
+    .citation-block {
+      border-top: 1px solid var(--border);
+      padding-top: 24px;
+      margin-bottom: 32px;
+    }
+    .citation-text {
+      font-size: 11px;
+      color: var(--very-dim);
+      line-height: 1.7;
+      font-style: italic;
+    }
+
+    /* ── RESTART ── */
+    .btn-restart {
+      background: transparent;
+      border: 1px solid var(--border2);
+      color: var(--dim);
+      padding: 12px 30px;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      cursor: pointer;
+      font-family: 'Cormorant Garamond', serif;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .btn-restart:hover { border-color: var(--muted); color: var(--muted); }
+
+    /* Responsive tweaks */
+    @media (max-width: 600px) {
+      body { padding: 24px 16px; }
+      .path-box { padding: 18px 20px; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- INTRO -->
+  <div class="screen active" id="screen-intro">
+    <div class="badge">Psychological Assessment</div>
+    <h1 class="intro-title">The Four<br>Life Positions</h1>
+    <p class="intro-sub">
+      Based on the work of Thomas A. Harris, Eric Berne, and C.G. Jung.
+      Every human being concludes — before the age of three, before they have words —
+      one of four positions about themselves and the world.
+    </p>
+    <p class="intro-sub">
+      This test is designed to surface which one is running you now.
+    </p>
+    <p class="intro-note">15 questions &nbsp;·&nbsp; Answer from honest first reaction, not from who you want to be.</p>
+    <button class="btn-primary" onclick="startTest()">Begin</button>
+  </div>
+
+  <!-- QUESTION -->
+  <div class="screen" id="screen-question">
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span>Progress</span>
+        <span id="q-counter">1 / 15</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+    <div class="q-num" id="q-num">Question 1</div>
+    <p class="q-text" id="q-text"></p>
+    <div class="answers" id="answers"></div>
+    <button class="btn-next" id="btn-next" onclick="nextQuestion()">Continue</button>
+  </div>
+
+  <!-- RESULT -->
+  <div class="screen" id="screen-result">
+    <div class="result-badge" id="result-badge">Your dominant position</div>
+    <h2 class="result-title" id="result-title"></h2>
+    <p class="result-tagline" id="result-tagline"></p>
+    <p class="result-summary" id="result-summary"></p>
+    <div class="path-box">
+      <div class="path-label">The path forward</div>
+      <p class="path-text" id="result-path"></p>
+    </div>
+    <div class="divider"></div>
+    <p class="score-section-label">Distribution across all four positions</p>
+    <div class="score-grid" id="score-grid"></div>
+    <div class="citation-block">
+      <p class="citation-text">
+        Harris, T. A. (1967). <em>I'm OK — You're OK.</em> Harper &amp; Row. &nbsp;|&nbsp;
+        Berne, E. (1964). <em>Games People Play.</em> Grove Press. &nbsp;|&nbsp;
+        Perera, S. B. (1986). <em>The Scapegoat Complex.</em> Inner City Books.
+      </p>
+    </div>
+    <button class="btn-restart" onclick="restart()">Take the test again</button>
+  </div>
+
+</div>
+
+<script>
+  const questions = [
+    {
+      text: "When you receive a genuine compliment on your work, your first internal reaction is…",
+      answers: [
+        { text: "I feel pleased, but quietly wait for them to eventually see I did not fully deserve it.", pos: 1 },
+        { text: "I receive it without needing to qualify it. I feel good and move on.", pos: 4 },
+        { text: "It does not move me much. These things do not last anyway.", pos: 2 },
+        { text: "It is about time. I already knew the work was good.", pos: 3 },
+      ]
+    },
+    {
+      text: "When something significant goes wrong in your life, your first inner voice says…",
+      answers: [
+        { text: "Something or someone else is responsible. I refuse to be the problem.", pos: 3 },
+        { text: "Of course. This is just how my life goes.", pos: 2 },
+        { text: "I must have caused this somehow.", pos: 1 },
+        { text: "What happened, and what can I do about it?", pos: 4 },
+      ]
+    },
+    {
+      text: "You walk into a room full of accomplished, confident people. You feel…",
+      answers: [
+        { text: "Curious about who they are. I belong here as much as anyone.", pos: 4 },
+        { text: "Like I need to quickly prove I deserve to be in this room.", pos: 1 },
+        { text: "Like I am quietly assessing who I am more capable than.", pos: 3 },
+        { text: "Invisible. There is no real point in trying to connect.", pos: 2 },
+      ]
+    },
+    {
+      text: "Someone you deeply respect disagrees with your position. You…",
+      answers: [
+        { text: "Immediately start doubting whether you were ever right to think differently.", pos: 1 },
+        { text: "Engage with their view honestly and update yours if they make a good point.", pos: 4 },
+        { text: "Conclude they are missing something. You hold your ground.", pos: 3 },
+        { text: "Agree outwardly. It does not really matter. Nothing changes much.", pos: 2 },
+      ]
+    },
+    {
+      text: "After a real achievement — something you worked hard for — you feel…",
+      answers: [
+        { text: "Satisfied. You let yourself celebrate it without conditions.", pos: 4 },
+        { text: "Immediately anxious about the next thing. This success feels temporary.", pos: 1 },
+        { text: "Hollow. The arrival does not feel like you expected.", pos: 2 },
+        { text: "Vindicated. You finally got what you deserved.", pos: 3 },
+      ]
+    },
+    {
+      text: "When you ask someone for help, you feel…",
+      answers: [
+        { text: "Reluctant. Asking proves something is lacking in you.", pos: 1 },
+        { text: "Nothing particular. You ask clearly and without guilt when you need it.", pos: 4 },
+        { text: "Resigned. People rarely come through anyway.", pos: 2 },
+        { text: "Rarely in that position. You do not trust others with what you can handle alone.", pos: 3 },
+      ]
+    },
+    {
+      text: "Someone you care about takes hours to respond to your message. Your reaction is…",
+      answers: [
+        { text: "You assume they are busy. You give them space without anxiety.", pos: 4 },
+        { text: "You worry you said something wrong. You start replaying the conversation.", pos: 1 },
+        { text: "People always pull away eventually. This just confirms it.", pos: 2 },
+        { text: "You feel disrespected. You file it away.", pos: 3 },
+      ]
+    },
+    {
+      text: "The feeling underneath your ambition — the real fuel driving it — is closest to…",
+      answers: [
+        { text: "A deep need to prove that you were right and those who doubted you were wrong.", pos: 3 },
+        { text: "Genuine excitement about building something that matters.", pos: 4 },
+        { text: "Fear that without achievement you have no right to take up space.", pos: 1 },
+        { text: "Habit mostly. You are not sure you still fully believe in the destination.", pos: 2 },
+      ]
+    },
+    {
+      text: "When someone performs better than you at something you care deeply about…",
+      answers: [
+        { text: "You feel motivated, or genuinely glad for them.", pos: 4 },
+        { text: "It confirms something you already suspected about yourself.", pos: 1 },
+        { text: "They probably had advantages you did not. You do not fully accept the comparison.", pos: 3 },
+        { text: "Everyone is better at everything. You have stopped being surprised.", pos: 2 },
+      ]
+    },
+    {
+      text: "Rest — genuine stillness, doing nothing productive — makes you feel…",
+      answers: [
+        { text: "Restless. You have things left to prove.", pos: 3 },
+        { text: "Guilty. Production is what earns your right to exist.", pos: 1 },
+        { text: "Restored. You enjoy it without guilt.", pos: 4 },
+        { text: "Numb. Rest and activity feel equally empty.", pos: 2 },
+      ]
+    },
+    {
+      text: "You sense that someone important does not particularly like you. You…",
+      answers: [
+        { text: "Work harder to win their approval, even if you do not especially respect them.", pos: 1 },
+        { text: "Pull away. Rejection is inevitable sooner or later.", pos: 2 },
+        { text: "Notice it, consider whether it matters, and act accordingly.", pos: 4 },
+        { text: "Decide it is their problem. Your self-worth does not live in their opinion.", pos: 3 },
+      ]
+    },
+    {
+      text: "When you love someone deeply, what lives underneath that love?",
+      answers: [
+        { text: "Excitement and warmth. You love openly while remaining yourself.", pos: 4 },
+        { text: "A quiet fear that they will eventually stop choosing you.", pos: 1 },
+        { text: "Emotional distance. Getting too close always ends in pain.", pos: 2 },
+        { text: "A certainty about what the relationship should look like, mostly on your terms.", pos: 3 },
+      ]
+    },
+    {
+      text: "You picture yourself five years from now. The image that comes first is…",
+      answers: [
+        { text: "Vague or heavy. You try not to look too far forward.", pos: 2 },
+        { text: "Yourself at the top, having finally proved everyone wrong.", pos: 3 },
+        { text: "Yourself having earned your place — finally.", pos: 1 },
+        { text: "Growth, meaningful work, genuine connection.", pos: 4 },
+      ]
+    },
+    {
+      text: "An authority figure publicly praises your work. Your honest reaction is…",
+      answers: [
+        { text: "Pride, but also a waiting feeling — the moment they change their mind.", pos: 1 },
+        { text: "Genuine pleasure. You use it as fuel.", pos: 4 },
+        { text: "Not much. Validation from others does not move you deeply anymore.", pos: 2 },
+        { text: "Satisfaction. They were simply catching up to what you already knew.", pos: 3 },
+      ]
+    },
+    {
+      text: "A project you led failed publicly. In the days after, your inner world looks like…",
+      answers: [
+        { text: "Rebuilding. You grieve it, learn from it, and keep going.", pos: 4 },
+        { text: "Confirming something old and painful. Of course this happened.", pos: 2 },
+        { text: "Relentless self-examination. You must find the exact moment you were not enough.", pos: 1 },
+        { text: "Anger. The failure was not purely yours. You build the case.", pos: 3 },
+      ]
+    },
+  ];
+
+  const positions = {
+    1: {
+      label: "I'm Not OK — You're OK",
+      tagline: "The position of smallness",
+      color: "#7c9cbf",
+      summary: "You concluded very early — before you had words for it — that others are more capable, more deserving, and more valid than you. This is the most common human position. It built a life of overachievement with no landing, giving without receiving, and a quiet conviction that you are always one mistake away from being found out. Your Adult understands the pattern. The Child still carries the original conclusion. The work is not to fight it but to finally meet the child who made that decision and tell them: the danger is over.",
+      path: "The path forward is Position 4 — not as a feeling but as a decision made by your Adult, one small act of self-authority at a time."
+    },
+    2: {
+      label: "I'm Not OK — You're Not OK",
+      tagline: "The position of despair",
+      color: "#9b7c9b",
+      summary: "Something happened — usually in the second year of life when early stroking disappeared — that convinced you the world had nothing to offer and you had nothing to offer back. You are still here, which means the survival instinct is alive. But hope has been rationed for a long time. This position does not mean weakness. It means the Adult stopped developing because there was no source of stroking to develop it with. The recovery requires one genuine witness — one person or space where real contact is possible — before the Adult can begin to grow.",
+      path: "The path forward begins with one genuine connection. Not a system, not a method — a real human witness."
+    },
+    3: {
+      label: "I'm OK — You're Not OK",
+      tagline: "The position of the survivor",
+      color: "#bf9c7c",
+      summary: "You were hurt badly enough and long enough that the Child concluded the only safe move was to become unreachable. You built an internal fortress from which others are perpetually suspect. The OK-ness you feel is real — but it was self-generated under brutality, which means it is defended rather than grounded. The cost is that genuine data from outside can no longer enter. You are right about a great deal and unable to be wrong about anything. The shadow of this position is loneliness no achievement can fill, and a growing contempt for people you secretly wish would come closer.",
+      path: "The path forward is learning to let one person be genuinely OK — not as a performance of trust, but as a small experiment with lowered walls."
+    },
+    4: {
+      label: "I'm OK — You're OK",
+      tagline: "The position of the Adult",
+      color: "#7cbf9c",
+      summary: "You have arrived — consciously or through hard work — at the only position based on decision rather than fear. This does not mean you have no wounds. It means your Adult is operating: you can receive criticism without collapsing, celebrate without guilt, disagree without needing to win, and ask for help without shame. Harris reminds us this position is not a feeling. It is a wager. You have chosen to extend worth to yourself and others as a working assumption rather than waiting for certainty. That is not naivety. It is the most sophisticated psychological act available to a human being.",
+      path: "The work now is to stay here under pressure — when the old positions come knocking, which they will."
+    }
+  };
+
+  const positionLabels = {
+    1: "I'm Not OK / You're OK",
+    2: "I'm Not OK / You're Not OK",
+    3: "I'm OK / You're Not OK",
+    4: "I'm OK / You're OK"
+  };
+
+  let current = 0;
+  let answers = {};
+  let selected = null;
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const el = document.getElementById(id);
+    el.classList.add('active');
+    // re-trigger animation
+    el.style.animation = 'none';
+    el.offsetHeight;
+    el.style.animation = '';
+  }
+
+  function startTest() {
+    current = 0;
+    answers = {};
+    selected = null;
+    renderQuestion();
+    showScreen('screen-question');
+  }
+
+  function renderQuestion() {
+    const q = questions[current];
+    const total = questions.length;
+
+    document.getElementById('q-num').textContent = `Question ${current + 1}`;
+    document.getElementById('q-text').textContent = q.text;
+    document.getElementById('q-counter').textContent = `${current + 1} / ${total}`;
+    document.getElementById('progress-fill').style.width = `${(current / total) * 100}%`;
+
+    const container = document.getElementById('answers');
+    container.innerHTML = '';
+
+    q.answers.forEach((a, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'answer-btn';
+      btn.dataset.pos = a.pos;
+      btn.dataset.idx = i;
+
+      const dot = document.createElement('span');
+      dot.className = 'answer-dot';
+
+      const txt = document.createElement('span');
+      txt.textContent = a.text;
+
+      btn.appendChild(dot);
+      btn.appendChild(txt);
+
+      btn.addEventListener('click', () => selectAnswer(a.pos, btn));
+      container.appendChild(btn);
+    });
+
+    selected = null;
+    const nextBtn = document.getElementById('btn-next');
+    nextBtn.classList.remove('ready');
+    nextBtn.textContent = current + 1 >= total ? 'See my result' : 'Continue';
+  }
+
+  function selectAnswer(pos, clickedBtn) {
+    document.querySelectorAll('.answer-btn').forEach(b => b.classList.remove('selected'));
+    clickedBtn.classList.add('selected');
+    selected = pos;
+    document.getElementById('btn-next').classList.add('ready');
+  }
+
+  function nextQuestion() {
+    if (selected === null) return;
+    answers[current] = selected;
+
+    if (current + 1 >= questions.length) {
+      showResult();
+    } else {
+      current++;
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  function showResult() {
+    const counts = { 1: 0, 2: 0, 3: 0, 4: 0 };
+    Object.values(answers).forEach(p => counts[p]++);
+
+    const dominant = parseInt(
+      Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0]
+    );
+
+    const pos = positions[dominant];
+    const total = Object.values(counts).reduce((a, b) => a + b, 0);
+
+    const badge = document.getElementById('result-badge');
+    badge.textContent = 'Your dominant position';
+    badge.style.color = pos.color;
+    badge.style.borderColor = pos.color + '55';
+
+    document.getElementById('result-title').textContent = pos.label;
+    document.getElementById('result-tagline').textContent = pos.tagline;
+    document.getElementById('result-summary').textContent = pos.summary;
+    document.getElementById('result-path').textContent = pos.path;
+
+    const grid = document.getElementById('score-grid');
+    grid.innerHTML = '';
+
+    [1, 2, 3, 4].forEach(p => {
+      const pData = positions[p];
+      const count = counts[p];
+      const pct = Math.round((count / total) * 100);
+      const isDom = p === dominant;
+
+      const item = document.createElement('div');
+      item.className = 'score-item' + (isDom ? ' dominant' : '');
+      if (isDom) item.style.setProperty('--item-color', pData.color);
+
+      item.innerHTML = `
+        <div class="score-item-label">${positionLabels[p]}</div>
+        <div class="score-track">
+          <div class="score-bar" style="background:${pData.color}" data-pct="${pct}"></div>
+        </div>
+        <div class="score-count">${count} answer${count !== 1 ? 's' : ''} — ${pct}%</div>
+      `;
+      grid.appendChild(item);
+    });
+
+    showScreen('screen-result');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    // Animate bars after render
+    setTimeout(() => {
+      document.querySelectorAll('.score-bar').forEach(bar => {
+        bar.style.width = bar.dataset.pct + '%';
+      });
+    }, 150);
+  }
+
+  function restart() {
+    showScreen('screen-intro');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
